@@ -141,6 +141,10 @@ class IVPApp:
             label="Open Image",
             command=self.open_image
         )
+        file_menu.add_command(
+            label="Save Processed Image",
+            command=self.save_processed_image
+        )
 
         file_menu.add_separator()
 
@@ -332,8 +336,6 @@ class IVPApp:
 
         self.root.config(menu=menubar)
 
-
-
     # ================= OPEN IMAGE =================
 
     def open_image(self):
@@ -345,23 +347,25 @@ class IVPApp:
 
         if file_path:
 
-            img = cv2.imread(
-                file_path,
-                cv2.IMREAD_GRAYSCALE
-            )
+            # Read RGB image
+            color_img = cv2.imread(file_path)
 
-            if img is None:
+            if color_img is None:
                 messagebox.showerror(
                     "Open Image",
                     "Failed to open image file."
                 )
                 return
 
-            # Remove previous processed image
             self.close_processed()
 
-            self.original_image = img
+            # Convert RGB to Grayscale
+            self.original_image = cv2.cvtColor(
+                color_img,
+                cv2.COLOR_BGR2GRAY
+            )
 
+            # Display grayscale image
             utils.display_image(
                 self.original_image,
                 self.original_label
@@ -684,6 +688,35 @@ class IVPApp:
             self.processed_label
         )
 
+    def save_processed_image(self):
+
+        if self.processed_image is None:
+            messagebox.showwarning(
+                "Warning",
+                "No processed image available."
+            )
+            return
+
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".png",
+            filetypes=[
+                ("PNG Image", "*.png"),
+                ("JPEG Image", "*.jpg"),
+                ("Bitmap Image", "*.bmp")
+            ]
+        )
+
+        if file_path:
+            cv2.imwrite(
+                file_path,
+                self.processed_image
+            )
+
+            messagebox.showinfo(
+                "Success",
+                "Image saved successfully."
+            )
+
     # ================= BUTTONS =================
 
     def close_original(self):
@@ -695,6 +728,7 @@ class IVPApp:
         self.processed_label.config(image="")
         self.processed_label.image = None
         self.processed_image = None
+        self.processed_rgb = None
 
     def clear_all(self):
         self.close_original()

@@ -16,3 +16,18 @@ venv/
 
 # Windows
 Thumbs.db
+
+# Virtual Environment
+.venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# IDE
+.idea/
